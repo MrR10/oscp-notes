@@ -92,6 +92,11 @@ flowchart TD
 ### Pivoting
 - [Tunneling, port forwarding & pivoting](pivoting/tunneling-pivoting.md)
 
+### Extras
+- [**Worked walkthrough — the mindset in motion**](walkthrough/example-box-walkthrough.md) — one fictional box from nmap to root, narrated to show *how* the method is used (read this after the mindset page)
+- [Exam report template](reporting/report-template.md) — fill-as-you-go, built around OffSec's reproducibility bar
+- [Kali setup script](scripts/setup.sh) — stages chisel, ligolo, PEAS, impacket, seclists, potatoes, etc. into `~/tools` and `~/www`
+
 ---
 
 ## How to use these notes
