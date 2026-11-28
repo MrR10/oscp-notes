@@ -64,6 +64,9 @@ flowchart TD
 - [Exam strategy](methodology/exam-strategy.md) — format, points, time management, restrictions, note-taking, reporting
 - [Enumeration methodology](methodology/enumeration-methodology.md) — the enumerate-first loop and mindset
 
+### Quick reference
+- [**Command Arsenal**](reference/command-arsenal.md) — every recurring technique, decoded flag-by-flag and searchable by keyword (`nmap`, `smb`, `kerberoast`, `suid`…). Open [`reference/command-arsenal.html`](reference/command-arsenal.html) for a live filter-as-you-type version; both are generated from a single source in [`reference/`](reference/).
+
 ### Enumeration
 - [Nmap & port scanning](enumeration/nmap-port-scanning.md)
 - [Service enumeration (per-port playbook)](enumeration/service-enumeration.md)
