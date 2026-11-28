@@ -54,6 +54,8 @@ flowchart TD
 
 **Golden rule of OSCP: enumeration is 80% of the exam.** When you're stuck, you have not enumerated enough — go back a step, not forward.
 
+> **Read [The OSCP mindset & method](methodology/enumeration-methodology.md) first.** It's the heart of this repo — how to *think* on an unknown box, how to read output, and the stuck-protocol for when you hit a wall. Every other page is detail underneath it.
+
 ---
 
 ## Contents

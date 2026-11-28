@@ -1,57 +1,63 @@
 # Active Directory — enumeration
 
-[← Back to index](../README.md) · AD set = **40 points**, the single biggest block. The exam hands you a breach-scenario foothold (a user or a shell); enumerate relentlessly from there.
+[← Back to index](../README.md) · The AD set is **40 points** — nearly half a pass, and the highest-leverage target on the exam.
 
-> Port **88** = Domain Controller. Add the domain + DC to `/etc/hosts` first: `echo "$DC_IP dc01.$DOMAIN $DOMAIN" | sudo tee -a /etc/hosts`.
+To attack AD you first have to understand what it *is*: a central database (on the Domain Controller) of every user, group, computer, and the permissions between them. Every AD attack is about abusing one of those relationships. So enumeration here isn't "list users" — it's **mapping who can do what to whom**, because that map contains your path to Domain Admin. The exam hands you a breach-scenario foothold (a credential or a shell); your job is to turn that toehold into the whole domain by reading the map.
 
-## With no creds yet (from a foothold host / anonymous)
+> Port **88** = Domain Controller. First, anchor names: `echo "$DC_IP dc01.$DOMAIN $DOMAIN" | sudo tee -a /etc/hosts` (Kerberos is picky about names, not just IPs).
 
+## Stage 1 — with no credentials yet
+
+Even unauthenticated, AD leaks a lot, because some services allow anonymous/null access by design.
 ```bash
-netexec smb $DC                                  # domain name, DC hostname
-netexec smb $DC -u '' -p '' --users             # null session user list (sometimes)
+netexec smb $DC                                 # domain name, DC hostname, OS — free
+netexec smb $DC -u '' -p '' --users             # null-session user list (sometimes works)
 enum4linux-ng -A $DC
-kerbrute userenum -d $DOMAIN --dc $DC /usr/share/seclists/Usernames/xato-net-10-million-usernames.txt
-ldapsearch -x -H ldap://$DC -b "DC=${DOMAIN%%.*},DC=${DOMAIN#*.}"   # anonymous bind?
+kerbrute userenum -d $DOMAIN --dc $DC users.txt  # which usernames are real? (no creds needed)
+ldapsearch -x -H ldap://$DC -b "DC=${DOMAIN%%.*},DC=${DOMAIN#*.}"   # anonymous LDAP bind?
 ```
+**What you're fishing for:** a **valid username list**. Usernames are the hard part — once you have them, AS-REP roasting and spraying become possible with no password at all.
 
-## With a valid credential (user:pass or user:hash)
+## Stage 2 — with one valid credential
 
+The breach scenario usually gives you `user:pass` or a shell. That one credential is a key to read the *entire* directory:
 ```bash
-# validate the cred everywhere
-netexec smb $DC -u $USER -p $PASS
+netexec smb $DC -u $USER -p $PASS                            # validate it works
 netexec smb $DC -u $USER -p $PASS --users --groups --pass-pol --shares
-netexec ldap $DC -u $USER -p $PASS --users
-# dump ALL domain objects for offline analysis
-ldapdomaindump -u "$DOMAIN\\$USER" -p $PASS ldap://$DC -o ldapdump/
-# impacket user/share/GPP enum
-impacket-GetADUsers -all $DOMAIN/$USER:$PASS -dc-ip $DC
-impacket-samrdump $DOMAIN/$USER:$PASS@$DC
+ldapdomaindump -u "$DOMAIN\\$USER" -p $PASS ldap://$DC -o ldapdump/   # dump ALL objects to HTML
+impacket-GetADUsers -all $DOMAIN/$USER:$PASS -dc-ip $DC               # every user
 ```
+**How to read the dump:** open `ldapdomaindump`'s HTML and read the **`description` fields** (passwords hide there constantly), the group memberships (who's in Domain Admins / privileged groups), and service accounts (SPNs → Kerberoastable). The `--pass-pol` output tells you the lockout threshold — essential before any spraying.
 
-## BloodHound (map the attack paths)
+## Stage 3 — BloodHound (the map)
 
+Manual enumeration finds objects; **BloodHound finds *paths*.** It ingests the directory and graphs "who can compromise whom," which is exactly the relationship-abuse that AD attacks are made of.
 ```bash
-# collect (Python collector works remotely from Kali — no binary on target)
 bloodhound-python -u $USER -p $PASS -d $DOMAIN -dc dc01.$DOMAIN -c all -ns $DC_IP
-# or run SharpHound.exe / .ps1 on a domain host, then import the .zip/.json into BloodHound CE
+# or run SharpHound on a domain host, import the .zip into BloodHound CE
 ```
-In BloodHound, run: **Shortest paths to Domain Admins**, mark your owned user as *Owned*, and inspect its *Outbound Object Control* and *Group Delinations*. Look for Kerberoastable/AS-REP-able users, `GenericAll`/`WriteDacl` edges, and sessions of privileged users.
+**How to actually use it:**
+1. Mark your owned user as **Owned**.
+2. Run **"Shortest Paths to Domain Admins"** and **"Shortest Paths from Owned Principals."**
+3. Inspect your user's **Outbound Object Control** — edges like `GenericAll`, `WriteDACL`, `ForceChangePassword`, `AddMember` are *abusable permissions* (see [attacks](ad-attacks.md)).
+4. Note **sessions** of privileged users (where a Domain Admin is logged in = a box worth compromising to steal their token/hash).
 
-## What to hunt for
+BloodHound turns "I have a low-priv user" into a concrete sentence: "this user can change that user's password, who is in a group that can admin the DC." That sentence *is* your attack plan.
+
+## What to hunt for (the quick-win checklist)
 
 ```mermaid
 flowchart TD
-  A["valid domain cred"] --> B["enumerate users/groups/computers/shares"]
-  B --> C["BloodHound attack paths"]
-  C --> D{"quick wins?"}
-  D -->|AS-REP roastable| E["AS-REP roast -> crack"]
-  D -->|SPN set| F["Kerberoast -> crack"]
-  D -->|password reuse| G["spray other users/hosts"]
-  D -->|ACL edge| H["abuse GenericAll/WriteDACL etc."]
-  D -->|GPP / shares| I["cpassword / creds in SYSVOL"]
+  A["valid domain cred"] --> B["dump users/groups/computers + BloodHound"]
+  B --> C{"quick wins?"}
+  C -->|AS-REP roastable| E["no-preauth users -> crackable hash"]
+  C -->|SPN set| F["Kerberoastable service accounts"]
+  C -->|lockout headroom| G["password spray a common password"]
+  C -->|ACL edge| H["GenericAll / WriteDACL / ForceChangePassword"]
+  C -->|SYSVOL / GPP| I["cpassword in Groups.xml"]
 ```
+- **GPP / SYSVOL:** `netexec smb $DC -u $USER -p $PASS -M gpp_password` — decrypts a password Microsoft stored with a *published* key. Free plaintext when present.
+- **Shares:** `netexec smb $DC -u $USER -p $PASS -M spider_plus` to loot readable shares for configs/scripts/creds.
+- **Every hostname** in the dump is a pivot target — the other two AD machines are in there.
 
-- **SYSVOL / GPP:** `netexec smb $DC -u $USER -p $PASS -M gpp_password` (decryptable `cpassword`).
-- **User `description` fields** frequently contain passwords (`ldapdomaindump`).
-- **Shares:** `netexec smb $DC -u $USER -p $PASS -M spider_plus` to loot readable shares.
-- Note every hostname — the other two AD machines are your pivot targets.
+**The loop:** every new credential you gain → re-validate against every host *and re-run BloodHound as that user*, because a more privileged user reveals new paths. Keep climbing the map until an edge reaches Domain Admin.
