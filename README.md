@@ -2,7 +2,9 @@
 
 > A comprehensive, phase-based methodology and command reference for the **OffSec Certified Professional (OSCP+ / PEN-200)** exam — enumeration, exploitation, Linux & Windows privilege escalation, Active Directory, and pivoting.
 
-![Exam](https://img.shields.io/badge/exam-OSCP%2B-red) ![Course](https://img.shields.io/badge/course-PEN--200-blue) ![Format](https://img.shields.io/badge/notes-Markdown%20%2B%20Mermaid-informational)
+[![Docs](https://img.shields.io/badge/docs-online-2ea44f?logo=readthedocs&logoColor=white)](https://mrr10.github.io/oscp-notes/) ![Exam](https://img.shields.io/badge/exam-OSCP%2B-red) ![Course](https://img.shields.io/badge/course-PEN--200-blue) ![License](https://img.shields.io/github/license/MrR10/oscp-notes?color=blue) ![Last commit](https://img.shields.io/github/last-commit/MrR10/oscp-notes)
+
+> 📖 **Read these notes as a searchable site → [mrr10.github.io/oscp-notes](https://mrr10.github.io/oscp-notes/)** — instant search, dark mode, and the live Command Arsenal.
 
 These notes are organised the way the exam is actually fought: **enumerate → find a foothold → escalate → pivot → repeat**, across standalone hosts and an Active Directory chain. Each page follows the same shape — *methodology → decision flow → the actual commands → gotchas.*
 
@@ -95,6 +97,9 @@ flowchart TD
 ### Pivoting
 - [Tunneling, port forwarding & pivoting](pivoting/tunneling-pivoting.md)
 
+### References
+- [**References & further reading**](references/external-resources.md) — authoritative external guides per topic: Linux/Windows privesc (g0tmi1k, GTFOBins, LOLBAS, PEASS-ng), Active Directory (The Hacker Recipes, ired.team, WADComs), pivoting, cracking, and exploit-dev.
+
 ### Extras
 - [**Worked walkthrough — the mindset in motion**](walkthrough/example-box-walkthrough.md) — one fictional box from nmap to root, narrated to show *how* the method is used (read this after the mindset page)
 - [Exam report template](reporting/report-template.md) — fill-as-you-go, built around OffSec's reproducibility bar
@@ -110,9 +115,9 @@ Commands use these placeholders: `$IP` (target), `$LHOST` (your box), `$LPORT` (
 
 ## References
 
-- [OffSec OSCP+ Exam Guide](https://help.offsec.com/hc/en-us/articles/360040165632) · [PEN-200 syllabus](https://www.offsec.com/courses/pen-200/)
-- [HackTricks](https://book.hacktricks.xyz/) · [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) · [GTFOBins](https://gtfobins.github.io/) · [LOLBAS](https://lolbas-project.github.io/)
-- [PEASS-ng (linPEAS/winPEAS)](https://github.com/peass-ng/PEASS-ng) · [The Hacker Recipes (AD)](https://www.thehacker.recipes/)
+📚 The full, categorised list lives in **[References & further reading](references/external-resources.md)** — general wikis, per-topic deep dives (Linux/Windows privesc, AD, pivoting), password cracking, and exploit-dev.
+
+Quick picks: [HackTricks](https://book.hacktricks.wiki/) · [PayloadsAllTheThings](https://github.com/swisskyrepo/PayloadsAllTheThings) · [GTFOBins](https://gtfobins.github.io/) · [LOLBAS](https://lolbas-project.github.io/) · [g0tmi1k — Linux privesc](https://blog.g0tmi1k.com/2011/08/basic-linux-privilege-escalation/) · [The Hacker Recipes](https://www.thehacker.recipes/)
 
 ## Disclaimer
 
