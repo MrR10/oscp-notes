@@ -1,0 +1,42 @@
+name: Build Command Arsenal
+
+# Keeps the committed command-arsenal.md / .html in sync with reference/data.py.
+# Runs only when the source changes; the auto-commit touches only the generated
+# files (not data.py/build.py), so it never re-triggers this workflow.
+# [skip ci] on the commit avoids a redundant docs rebuild (the docs workflow
+# regenerates the arsenal itself on every push, so the site is already fresh).
+
+on:
+  push:
+    branches: [main]
+    paths:
+      - "reference/data.py"
+      - "reference/build.py"
+  workflow_dispatch:
+
+permissions:
+  contents: write
+
+jobs:
+  build:
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.x"
+      - name: Regenerate the arsenal
+        run: |
+          cd reference
+          python build.py
+      - name: Commit regenerated outputs if changed
+        run: |
+          git config user.name "MrR10"
+          git config user.email "111957936+MrR10@users.noreply.github.com"
+          git add reference/command-arsenal.md reference/command-arsenal.html
+          if git diff --cached --quiet; then
+            echo "Arsenal already up to date."
+          else
+            git commit -m "Auto-build: regenerate Command Arsenal from data.py [skip ci]"
+            git push
+          fi

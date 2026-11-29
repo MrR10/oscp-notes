@@ -1,0 +1,108 @@
+site_name: OSCP / PEN-200 Notes
+site_description: A phase-based methodology and searchable command reference for the OSCP (PEN-200) exam.
+site_author: MrR10
+site_url: https://mrr10.github.io/oscp-notes/
+repo_url: https://github.com/MrR10/oscp-notes
+repo_name: MrR10/oscp-notes
+copyright: "&copy; MrR10 — study aid for lab practice; the OSCP exam prohibits AI/LLMs and auto-exploitation tooling."
+
+# Build from a clean export of the repo (created by the workflow / local test with:
+#   rm -rf _docs && mkdir _docs && git archive HEAD | tar -x -C _docs
+# so the real repo layout is never touched.
+docs_dir: _docs
+site_dir: _site
+exclude_docs: |
+  *.py
+  LICENSE
+  mkdocs.yml
+
+theme:
+  name: material
+  language: en
+  icon:
+    repo: fontawesome/brands/github
+  palette:
+    - media: "(prefers-color-scheme: dark)"
+      scheme: slate
+      primary: green
+      accent: light green
+      toggle:
+        icon: material/weather-sunny
+        name: Switch to light mode
+    - media: "(prefers-color-scheme: light)"
+      scheme: default
+      primary: green
+      accent: green
+      toggle:
+        icon: material/weather-night
+        name: Switch to dark mode
+  features:
+    - navigation.sections
+    - navigation.tabs
+    - navigation.top
+    - navigation.tracking
+    - navigation.indexes
+    - toc.follow
+    - search.suggest
+    - search.highlight
+    - search.share
+    - content.code.copy
+    - content.code.annotate
+
+markdown_extensions:
+  - abbr
+  - admonition
+  - attr_list
+  - def_list
+  - footnotes
+  - md_in_html
+  - tables
+  - toc:
+      permalink: true
+  - pymdownx.details
+  - pymdownx.inlinehilite
+  - pymdownx.snippets
+  - pymdownx.highlight:
+      anchor_linenums: true
+  - pymdownx.superfences:
+      custom_fences:
+        - name: mermaid
+          class: mermaid
+          format: !!python/name:pymdownx.superfences.fence_code_format
+  - pymdownx.tabbed:
+      alternate_style: true
+
+extra:
+  social:
+    - icon: fontawesome/brands/github
+      link: https://github.com/MrR10
+  generator: false
+
+nav:
+  - Home: README.md
+  - Methodology:
+      - Exam strategy: methodology/exam-strategy.md
+      - Enumeration mindset: methodology/enumeration-methodology.md
+  - Command Arsenal:
+      - Reference (128 techniques): reference/command-arsenal.md
+      - About the arsenal: reference/README.md
+  - Enumeration:
+      - Nmap & port scanning: enumeration/nmap-port-scanning.md
+      - Service enumeration: enumeration/service-enumeration.md
+  - Exploitation:
+      - Finding & modifying exploits: exploitation/finding-and-modifying-exploits.md
+      - Shells & payloads: exploitation/shells-and-payloads.md
+      - File transfers: exploitation/file-transfers.md
+      - Metasploit (within limits): exploitation/metasploit.md
+  - Web: web/web-attacks.md
+  - Password attacks: password-attacks/password-attacks.md
+  - Privilege escalation:
+      - Linux: privilege-escalation/linux-privesc.md
+      - Windows: privilege-escalation/windows-privesc.md
+  - Active Directory:
+      - Enumeration: active-directory/ad-enumeration.md
+      - Attacks: active-directory/ad-attacks.md
+      - Lateral movement: active-directory/ad-lateral-movement.md
+  - Pivoting: pivoting/tunneling-pivoting.md
+  - Walkthrough: walkthrough/example-box-walkthrough.md
+  - Reporting: reporting/report-template.md

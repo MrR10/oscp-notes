@@ -3,3 +3,6 @@ node_modules/
 *.log
 nmap/
 loot/
+_docs/
+_site/
+.cache/
